@@ -123,10 +123,12 @@ export const getContentsFromData = async (
         sentence: {
           ja: String(formData.get(String(sentenceName)))
             .trim()
-            .split("\n"),
+            .split("\n")
+            .filter((sen) => sen),
           en: String(formData.get(`sentenceEn${i + 1}`))
             .trim()
-            .split("\n"),
+            .split("\n")
+            .filter((sen) => sen),
         },
       };
     });

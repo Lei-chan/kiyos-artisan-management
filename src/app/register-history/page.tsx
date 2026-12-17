@@ -29,11 +29,14 @@ import {
   HistoryContent,
   HistoryData,
   ImageData,
+  RegisterHistoryContent,
   RegisterHistoryData,
+  RegisterHistoryImage,
   SentenceData,
 } from "../lib/definitions";
 // library
 import { nanoid } from "nanoid";
+import HistoryAmavin from "../lib/models/HistoryAmavin";
 
 export default function RegisterHistory() {
   return (
@@ -143,12 +146,21 @@ function RegisterForm({ type }: { type: Group }) {
 
       const contents = await getContentsFromData(formData, images);
 
+      const filledContents = contents.filter(
+        (con) =>
+          con.images.length || con.sentence.ja.length || con.sentence.en.length,
+      );
+      // check later again!!
+      // console.log(filledContents);
+
+      if (!filledContents.length) return;
+
       startTransition(() =>
         action({
           type,
           data: {
             _id: historyData ? historyData._id : "",
-            contents,
+            contents: filledContents,
             year,
             month,
           },
@@ -227,7 +239,7 @@ function RegisterForm({ type }: { type: Group }) {
   return (
     <form
       ref={formRef}
-      className={`relative w-[18rem] sm:w-[20rem] md:w-[24rem] lg:w-[26rem] xl:w-[30rem] 2xl:w-[34rem] h-fit bg-blue-900/20 rounded shadow-md shadow-black/20 flex flex-col items-center gap-2 pt-3 pb-5 ${type === "amavin" ? "mt-5" : ""}`}
+      className={`relative w-[18rem] sm:w-[20rem] md:w-[24rem] lg:w-[26rem] xl:w-[30rem] 2xl:w-[34rem] h-fit bg-blue-900/20 rounded shadow-md shadow-black/20 flex flex-col items-center gap-2 pt-3 pb-5 ${type === "amavin" ? "mt-5" : ""} ${messageData?.type === "pending" ? "cursor-wait" : "cursor-default"}`}
       onSubmit={handleSubmit}
     >
       {isOpen && (
@@ -281,7 +293,7 @@ function RegisterForm({ type }: { type: Group }) {
           </button>
           <button
             type="submit"
-            className="w-fit bg-purple-700 text-white py-1 px-4 rounded-full mt-4 leading-tight transition-all duration-150 hover:bg-purple-500 hover:-translate-y-1"
+            className={`w-fit bg-purple-700 text-white py-1 px-4 rounded-full mt-4 leading-tight transition-all duration-150 hover:bg-purple-500 hover:-translate-y-1 ${messageData && messageData.type !== "error" ? "bg-purple-700" : "bg-purple-400"}`}
           >
             この月のHistoryを
             <br />
